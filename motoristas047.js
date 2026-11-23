@@ -20,6 +20,7 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 const fs = require("fs");
 const { chromium } = require("playwright");
 const { subirMotoristasSsw } = require("./dagoApi");
+const { entrarComSessaoSsw } = require("./sessaoSswApi");
 
 // ================= LOG =================
 const LOG_DIR = path.join(process.cwd(), "logs");
@@ -199,19 +200,9 @@ async function runOnce() {
     });
     const page = await context.newPage();
 
-    console.log("1) Abrindo login...");
-    await page.goto(LOGIN_URL, { waitUntil: "domcontentloaded" });
-
-    console.log("2) Preenchendo login...");
-    await page.locator('input[id="1"]').fill(DOMINIO);
-    await page.locator('input[id="2"]').fill(CPF);
-    await page.locator('input[id="3"]').fill(USER);
-    await page.locator('input[id="4"]').fill(PASS);
-
-    console.log("3) Entrando...");
-    await page.locator('a[id="5"]').click();
-    await page.waitForLoadState("networkidle");
-    console.log("4) Logado:", page.url());
+    // SSW pôs reCAPTCHA no login (22/11/2026): usa a sessão compartilhada (sessaoSswApi.js).
+    await entrarComSessaoSsw(page);
+    console.log("4) SSW aberto com a sessão:", page.url());
     await debugScreenshot(page, "motoristas047_pos_login.png");
 
     // 1ª passada: quem teve movimento no último ano (base de motoristas que rodam).

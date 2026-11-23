@@ -5,3 +5,6 @@ debug/
 downloads/
 *.sswweb
 *.csv
+
+# sessão SSW (cópia local)
+.sessao-ssw-cache.json
