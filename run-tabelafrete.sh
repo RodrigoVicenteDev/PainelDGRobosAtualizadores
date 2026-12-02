@@ -21,10 +21,19 @@ LOG="$LOG_DIR/cron_tabelafrete_$(date +%F).log"
 
 LOCK_FILE="/tmp/robo-tabelafrete1620.lock"
 
+# O SSW recusa navegador headless (403 Forbidden): sem tela (servidor, sem DISPLAY) o node roda
+# dentro de um Xvfb — igual ao run-pendentes.sh / run-baixa.sh. (02/12/2026)
+NODE_BIN="$(command -v node || echo /usr/bin/node)"
+if [ -z "$DISPLAY" ] && command -v xvfb-run >/dev/null 2>&1; then
+  RODAR=(xvfb-run -a -s "-screen 0 1366x768x24" "$NODE_BIN")
+else
+  RODAR=("$NODE_BIN")
+fi
+
 {
   echo "[$(date)] 🔐 Tentando adquirir lock..."
   flock -n 200 || { echo "[$(date)] ⛔ Já há uma execução em andamento. Abortando."; exit 0; }
   echo "[$(date)] ✅ Lock adquirido. Iniciando robô da tabela de frete..."
-  node tabelafrete1620.js
+  "${RODAR[@]}" tabelafrete1620.js
   echo "[$(date)] ✅ Robô finalizado."
 } 200>"$LOCK_FILE" >> "$LOG" 2>&1
